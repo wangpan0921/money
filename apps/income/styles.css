@@ -45,6 +45,15 @@ html, body {
   font-weight: 600;
 }
 
+.topbar .back {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+.topbar .back:hover { color: var(--text); }
+
 .muted { color: var(--muted); font-weight: normal; font-size: 13px; }
 .hint { color: var(--muted); font-size: 12px; margin-left: 4px; }
 
