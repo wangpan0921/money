@@ -138,6 +138,16 @@
       gap: 8px;
     }
 
+    footer.foot .beian {
+      flex-basis: 100%;
+      text-align: center;
+    }
+    footer.foot .beian a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    footer.foot .beian a:hover { color: var(--text); }
+
     @media (max-width: 480px) {
       .page { padding: 40px 18px 32px; }
       header.hero h1 { font-size: 26px; }
@@ -191,6 +201,9 @@
     <footer class="foot">
       <span>© 公众号 icey66wang</span>
       <span>由一个人和他的 Agent 共同打造</span>
+      <div class="beian">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026083253号-2</a>
+      </div>
     </footer>
   </div>
 
