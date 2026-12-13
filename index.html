@@ -133,15 +133,13 @@
       color: var(--muted);
       font-size: 12px;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 8px 24px;
     }
 
-    footer.foot .beian {
-      flex-basis: 100%;
-      text-align: center;
-    }
+    .card[hidden] { display: none; }
+
     footer.foot .beian a {
       color: var(--muted);
       text-decoration: none;
@@ -176,7 +174,8 @@
         <span class="cta">打开 →</span>
       </a>
 
-      <a class="card" href="apps/kiro-retry/" data-app="kiro-retry">
+      <!-- 入口暂时隐藏（页面 apps/kiro-retry/ 仍保留可访问），恢复时去掉 hidden 即可 -->
+      <a class="card" href="apps/kiro-retry/" data-app="kiro-retry" hidden>
         <div class="icon" aria-hidden="true">🔁</div>
         <h2>Kiro Agent 自动重试脚本</h2>
         <p>kiro-cli chat 的非交互式包装,出错自动重试,边跑边看进度。可在线查看脚本,也能直接下载。</p>
@@ -201,9 +200,7 @@
     <footer class="foot">
       <span>© 公众号 icey66wang</span>
       <span>由一个人和他的 Agent 共同打造</span>
-      <div class="beian">
-        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026083253号-2</a>
-      </div>
+      <span class="beian"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026083253号-2</a></span>
     </footer>
   </div>
 
