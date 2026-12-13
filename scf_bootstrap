@@ -1,0 +1,14 @@
+#!/bin/bash
+# 腾讯云 SCF Web 函数启动入口。
+# 平台启动实例时执行本文件；这里用 PHP 内置服务器在 9000 端口同时提供静态页和 *.php。
+# 要求：位于代码包根目录、权限 755、LF 换行（.gitattributes 已强制 LF，CI 打包前会 chmod）。
+
+export TZ=Asia/Shanghai
+cd "$(dirname "$0")" || exit 1
+
+PHP=/var/lang/php80/bin/php
+if [ -e /var/runtime/php80 ]; then
+  exec "$PHP" -c /var/runtime/php80 -S 0.0.0.0:9000 -t . router.php
+else
+  exec "$PHP" -S 0.0.0.0:9000 -t . router.php
+fi

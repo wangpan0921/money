@@ -1,14 +1,13 @@
-name: Deploy to InfinityFree
+name: Deploy to Tencent SCF
 
 # 触发条件:
-# - 推到 main 时自动部署(忽略纯文档/SQL/Markdown 的变更,这些不上线)
+# - 推到 main 时自动部署(纯文档变更不触发)
 # - 手动从 Actions 页面点 "Run workflow" 也能部署
 on:
   push:
     branches: [main]
     paths-ignore:
       - 'doc/**'
-      - 'sql/**'
       - '**.md'
   workflow_dispatch:
 
@@ -17,6 +16,15 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  SCF_REGION: ap-beijing      # 与 icey.wang 自定义域名同一地域
+  SCF_FUNCTION: money
+  SCF_NAMESPACE: default
+  SITE_URL: https://icey.wang
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -24,28 +32,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Sync to InfinityFree via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Build code package
+        run: |
+          set -euo pipefail
+          chmod 755 scf_bootstrap
+          # 只打包入库文件;排除不上线的内容。APK 走七牛云,
+          # floating-clock 的 .apk.zip 只为兼容 icey-floating-clock 的发版脚本而保留。
+          git ls-files -z \
+            | grep -zvE '^(\.github/|\.git|doc/|sql/|apps/ypwd/website/)|\.md$|\.apk\.zip$|(^|/)\.htaccess$' \
+            | xargs -0 zip -q -X dist.zip
+          zipinfo dist.zip | grep -E ' scf_bootstrap$'
+          zipinfo dist.zip | grep -qE '^-rwxr-xr-x.* scf_bootstrap$' || { echo "scf_bootstrap 不可执行"; exit 1; }
+          ls -l dist.zip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          # 这三个值放在 GitHub 仓库 Settings → Secrets and variables → Actions
-          server:   ${{ secrets.FTP_SERVER }}      # 通常是 ftpupload.net
-          username: ${{ secrets.FTP_USERNAME }}    # InfinityFree 控制面板里的 FTP 用户名
-          password: ${{ secrets.FTP_PASSWORD }}    # 同上,FTP 密码
-          # InfinityFree 的网站根目录就是 /htdocs/,文件会同步到这里
-          server-dir: /htdocs/
-          # 增量同步:Action 在服务器上维护 .ftp-deploy-sync-state.json,
-          # 只上传变更的文件,服务器上它没上传过的文件不会被动它(比如手动放的 api/config.php)
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            doc/**
-            sql/**
-            apps/ypwd/website/**
-            apps/floating-clock/download/*.apk
-            api/config.php
-            api/config.example.php
-            **/.DS_Store
-            **/*.swp
-            **/Thumbs.db
-            README*
+          python-version: '3.12'
+
+      - name: Update SCF function code
+        env:
+          # 放在 GitHub 仓库 Settings → Secrets and variables → Actions
+          # 使用只有本函数权限的 CAM 子账号密钥
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+        run: |
+          pip install --quiet tencentcloud-sdk-python-scf
+          python .github/scripts/deploy_scf.py dist.zip
+
+      - name: Smoke test
+        # 自定义域名还没绑好时不让整个部署失败
+        continue-on-error: true
+        run: |
+          for path in / /apps/income/ /js/tracker.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || exit 1
+          done

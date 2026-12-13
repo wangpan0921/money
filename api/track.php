@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/feishu.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -33,6 +33,8 @@ $allowed = [
     'video-helper_download',
     // floating-clock 子应用
     'floating-clock_download',
+    // ypwd 子应用
+    'ypwd_download',
 ];
 $type = $payload['event_type'] ?? '';
 if (!in_array($type, $allowed, true)) {
@@ -42,18 +44,15 @@ if (!in_array($type, $allowed, true)) {
 }
 
 try {
-    $stmt = db()->prepare(
-        'INSERT INTO usage_events
-         (event_type, server_ip, client_ip, country, region, city, user_agent, referer)
-         VALUES (:type, NULL, NULL, :country, :region, :city, :ua, :ref)'
-    );
-    $stmt->execute([
-        ':type'    => $type,
-        ':country' => clip($payload['country']      ?? null, 64),
-        ':region'  => clip($payload['region']       ?? null, 64),
-        ':city'    => clip($payload['city']         ?? null, 64),
-        ':ua'      => simplify_ua($_SERVER['HTTP_USER_AGENT'] ?? null),
-        ':ref'     => clip($_SERVER['HTTP_REFERER']    ?? null, 512),
+    // 写入飞书「6.1数据库」
+    feishu_add_record('income_event', [
+        '时间'   => time() * 1000,
+        '事件'   => $type,
+        '国家'   => clip($payload['country'] ?? null, 64),
+        '省份'   => clip($payload['region']  ?? null, 64),
+        '城市'   => clip($payload['city']    ?? null, 64),
+        '浏览器' => simplify_ua($_SERVER['HTTP_USER_AGENT'] ?? null),
+        '来源页' => clip($_SERVER['HTTP_REFERER'] ?? null, 512),
     ]);
     echo json_encode(['ok' => true]);
 } catch (Throwable $e) {

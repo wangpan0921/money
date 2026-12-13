@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>悬浮时钟 · Agent 工坊</title>
+  <title>悬浮时钟 · 公众号 icey66wang</title>
   <meta name="description" content="Android 带秒悬浮时钟，支持自由拖动、位置微调和贴顶显示。" />
   <style>
     :root {
@@ -181,7 +181,7 @@
 </head>
 <body>
   <div class="page">
-    <a class="back" href="../../">← 回到 Agent 工坊</a>
+    <a class="back" href="../../">← 回到 公众号 icey66wang</a>
 
     <header class="hero">
       <h1>悬浮时钟</h1>
@@ -211,7 +211,7 @@
         </div>
       </div>
 
-      <a href="download/floating-clock-standard-v1.5.3-release.apk.zip"
+      <a href="download/floating-clock-standard-v1.5.3-release.apk"
          download="floating-clock-standard-v1.5.3-release.apk"
          class="btn-primary"
          id="downloadLink">下载 Android APK (v1.5.3)</a>
@@ -236,7 +236,7 @@
     </section>
 
     <footer class="foot">
-      <span>© Agent 工坊</span>
+      <span>© 公众号 icey66wang</span>
       <span>由一个人和他的 Agent 共同打造</span>
     </footer>
   </div>
@@ -247,8 +247,8 @@
       var downloadLink = document.getElementById('downloadLink');
       var downloadStatus = document.getElementById('downloadStatus');
 
-      // 服务端通过 .htaccess 的 mod_headers 把 .apk.zip 伪装成 .apk 下发，
-      // 绕开 InfinityFree 对直出 .apk 的截断，浏览器直接拿到 APK 文件。
+      // 同域直接下发 .apk（云函数 php -S 不读 .htaccess）；
+      // .apk.zip 与 .htaccess 仅为兼容 icey-floating-clock 发版脚本而保留。
       downloadLink.addEventListener('click', function () {
         downloadStatus.textContent = '浏览器正在下载 APK（约 205 KB），下载后在文件管理器中点击安装。';
         if (window.Tracker) window.Tracker.track('floating-clock_download');

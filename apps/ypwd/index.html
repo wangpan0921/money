@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的密码我自己管 · Agent 工坊</title>
+    <title>我的密码我自己管 · 公众号 icey66wang</title>
     <meta name="description" content="一个小小的 Android 密码管理器,APK 直接下载安装。" />
     <style>
         :root {
@@ -134,15 +134,6 @@
             border-color: var(--primary-hover);
         }
 
-        .count {
-            color: var(--muted);
-            font-size: 13px;
-        }
-        .count strong {
-            color: var(--text);
-            font-weight: 600;
-        }
-
         .panel.tips h2 {
             font-size: 15px;
         }
@@ -181,7 +172,7 @@
 </head>
 <body>
     <div class="page">
-        <a class="back" href="../../">← 回到 Agent 工坊</a>
+        <a class="back" href="../../">← 回到 公众号 icey66wang</a>
 
         <header class="hero">
             <h1>我的密码我自己管</h1>
@@ -212,10 +203,9 @@
             </div>
 
             <div class="download-row">
-                <a href="download/YPwd.apk" class="btn-primary" id="downloadLink" download="密码管理器.apk">
+                <a href="https://dl.icey.wang/YPwd.apk?attname=%E5%AF%86%E7%A0%81%E7%AE%A1%E7%90%86%E5%99%A8.apk" class="btn-primary" id="downloadLink">
                     立即下载 APK (v1.1)
                 </a>
-                <span class="count">下载次数:<strong id="downloadCount">0</strong></span>
             </div>
         </section>
 
@@ -226,59 +216,17 @@
         </section>
 
         <footer class="foot">
-            <span>© Agent 工坊</span>
+            <span>© 公众号 icey66wang</span>
             <span>由一个人和他的 Agent 共同打造</span>
         </footer>
     </div>
 
+    <script src="../../js/tracker.js"></script>
     <script>
-        // 页面加载时,获取并显示总下载次数
-        function loadDownloadCount() {
-            fetch('get_count.php')
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('downloadCount').textContent = data;
-                })
-                .catch(err => {
-                    console.error('获取下载次数失败:', err);
-                    document.getElementById('downloadCount').textContent = '--';
-                });
-        }
-
-        // 为下载链接绑定点击事件,触发统计
-        document.getElementById('downloadLink').addEventListener('click', function(e) {
-            e.preventDefault(); // 先阻止默认跳转
-            const downloadUrl = this.href;
-
-            // 发送统计请求
-            fetch('record_download.php')
-                .then(response => response.text())
-                .then(newTotal => {
-                    document.getElementById('downloadCount').textContent = newTotal;
-
-                    // 创建隐藏的 a 标签并模拟点击,触发下载
-                    const link = document.createElement('a');
-                    link.href = downloadUrl;
-                    link.download = '密码管理器.apk';
-                    link.style.display = 'none';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                })
-                .catch(err => {
-                    console.error('统计失败,但仍继续下载:', err);
-                    const link = document.createElement('a');
-                    link.href = downloadUrl;
-                    link.download = '密码管理器.apk';
-                    link.style.display = 'none';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                });
+        // APK 放在七牛云 dl.icey.wang,点击时顺带打点(tracker.js 用 keepalive,不阻塞下载)
+        document.getElementById('downloadLink').addEventListener('click', function () {
+            if (window.Tracker) window.Tracker.track('ypwd_download');
         });
-
-        // 初始化
-        loadDownloadCount();
     </script>
 </body>
 </html>

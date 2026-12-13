@@ -1,8 +1,8 @@
-# Agent 工坊 · 小应用集
+# 公众号 icey66wang · 小应用集
 
 > 一个人 + 一个 Agent，在这间小工坊里做的小东西。每个格子是一个能用的小应用。
 
-这是一个纯静态（HTML/CSS/原生 JS）+ 少量 PHP 的小应用合集，部署在 [InfinityFree](https://infinityfree.net/) 免费虚拟主机上。**没有构建步骤、没有包管理器、没有框架。**
+这是一个纯静态（HTML/CSS/原生 JS）+ 少量 PHP 的小应用合集，部署在腾讯云函数 SCF 上，访问地址 <https://icey.wang/>。**没有构建步骤、没有包管理器、没有框架。**
 
 ## 应用列表
 
@@ -21,14 +21,13 @@
 .
 ├── index.html              # 主页:应用导航
 ├── js/tracker.js           # 共用埋点客户端
-├── api/                    # 共用埋点后端 (PHP + MySQL)
-│   ├── db.php              # PDO 连接与工具函数
-│   ├── track.php           # 埋点写入入口(带事件白名单)
-│   ├── stats.php           # 后台统计页(Basic Auth 保护)
-│   └── config.example.php  # 配置模板
-├── sql/schema.sql          # 数据库建表语句
+├── api/                    # 共用埋点后端 (PHP → 飞书多维表格)
+│   ├── feishu.php          # 飞书多维表格读写
+│   └── track.php           # 埋点写入入口(带事件白名单)
+├── scf_bootstrap           # 云函数启动入口 (php -S)
+├── router.php              # php -S 路由
 ├── apps/                   # 各小应用
-└── .github/workflows/      # 推 main 自动 FTP 部署
+└── .github/workflows/      # 推 main 自动部署到腾讯云函数
 ```
 
 ## 本地运行
@@ -43,14 +42,13 @@ python3 -m http.server 8000
 需要测试埋点等 PHP 接口时：
 
 ```bash
-cp api/config.example.php api/config.php   # 填入本地 MySQL 凭据
-# 在 MySQL 中执行 sql/schema.sql 建表
-php -S localhost:8000
+export FEISHU_APP_ID=... FEISHU_APP_SECRET=...   # 飞书自建应用凭据，不要写进代码
+php -S localhost:8000 router.php
 ```
 
 ## 部署
 
-推送到 `main` 分支会触发 GitHub Actions（[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)），通过 FTP 增量同步到 InfinityFree 的 `/htdocs/`。文档、SQL、`config.php` 等不会上线。FTP 凭据存放在仓库 Secrets（`FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD`）。
+推送到 `main` 分支会触发 GitHub Actions（[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)），把代码打包后更新到腾讯云函数 `money`（ap-beijing）。文档等不会上线。部署密钥存放在仓库 Secrets（`TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`）。APK 大文件放在七牛云 `dl.icey.wang`。
 
 ## 给 Agent 的说明
 
@@ -58,5 +56,5 @@ php -S localhost:8000
 
 ## 注意
 
-- **不要提交真实凭据。** `api/config.php` 已被 `.gitignore` 忽略，仓库只保留 `config.example.php`。
-- 数据库中只记录粗粒度的匿名统计（事件类型、城市/国家、浏览器名+主版本），不记录 IP。
+- **不要提交真实凭据。** 飞书凭据只放在云函数环境变量里。
+- 埋点只记录粗粒度的匿名统计（事件类型、城市/国家、浏览器名+主版本），不记录 IP。
