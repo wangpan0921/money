@@ -43,17 +43,31 @@ if (!in_array($type, $allowed, true)) {
     exit;
 }
 
+// 匿名访客 ID：只接受前端生成的格式（UUID 或 base36 兜底），其余一律丢弃
+$vid = $payload['visitor_id'] ?? null;
+if (!is_string($vid) || !preg_match('/^[0-9a-z-]{8,40}$/', $vid)) $vid = null;
+
 try {
     // 写入飞书「6.1数据库」
-    feishu_add_record('income_event', [
+    $fields = [
         '时间'   => time() * 1000,
         '事件'   => $type,
+        '访客ID' => $vid,
         '国家'   => clip($payload['country'] ?? null, 64),
         '省份'   => clip($payload['region']  ?? null, 64),
         '城市'   => clip($payload['city']    ?? null, 64),
         '浏览器' => simplify_ua($_SERVER['HTTP_USER_AGENT'] ?? null),
         '来源页' => clip($_SERVER['HTTP_REFERER'] ?? null, 512),
-    ]);
+    ];
+    try {
+        feishu_add_record('income_event', $fields);
+    } catch (RuntimeException $e) {
+        // 表里还没建「访客ID」列时飞书会报 1254045 FieldNameNotFound，去掉该列再写一次，保证埋点不丢
+        $msg = $e->getMessage();
+        if ($vid === null || (strpos($msg, 'FieldNameNotFound') === false && strpos($msg, '1254045') === false)) throw $e;
+        unset($fields['访客ID']);
+        feishu_add_record('income_event', $fields);
+    }
     echo json_encode(['ok' => true]);
 } catch (Throwable $e) {
     // 不向前端泄漏细节

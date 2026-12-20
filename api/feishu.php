@@ -93,7 +93,7 @@ function feishu_records_path(string $table, string $suffix = ''): string {
 function feishu_add_record(string $table, array $fields): void {
     $fields = array_filter($fields, fn($v) => $v !== null && $v !== '');
     $res = feishu_http('POST', feishu_records_path($table), ['fields' => $fields], feishu_token());
-    if (($res['code'] ?? -1) !== 0) throw new RuntimeException('feishu add: ' . ($res['msg'] ?? ''));
+    if (($res['code'] ?? -1) !== 0) throw new RuntimeException('feishu add: ' . ($res['code'] ?? '') . ' ' . ($res['msg'] ?? ''));
 }
 
 function clip(?string $value, int $max): ?string {
